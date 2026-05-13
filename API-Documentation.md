@@ -1,110 +1,114 @@
-# API Documentation
+# 🚀 ChatApp API Documentation
 
-This document describes the API endpoints for the Network Programming project server.
+Welcome to the API documentation for the Network Programming project. This server handles user authentication and chat functionalities.
 
-## Authentication Endpoints
+---
+
+## 🛠 Project Configuration
+
+The server uses a `.env` file for database configuration. Ensure you have the following variables set:
+
+```env
+DB_URL=jdbc:mysql://your-host:3306/roacqgfa_ltm
+DB_USER=your-username
+DB_PASSWORD=your-password
+```
+
+---
+
+## 🔐 Authentication Endpoints
 
 ### 1. User Registration
-Register a new user in the system.
+Creates a new user account.
 
 - **Endpoint**: `/api/register`
 - **Method**: `POST`
 - **Content-Type**: `application/json`
 
 #### Request Body
-| Field | Type | Description |
-| :--- | :--- | :--- |
-| `username` | `String` | Unique username for the account |
-| `password` | `String` | User's password (will be hashed using Argon2id) |
-| `dob` | `String` | Date of Birth (e.g., "YYYY-MM-DD") |
+| Field | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `username` | `String` | Yes | Unique username (max 50 chars) |
+| `password` | `String` | Yes | User's password (will be hashed with Argon2id) |
+| `email` | `String` | Yes | Unique email address (max 100 chars) |
 
 **Example Request:**
 ```json
 {
-  "username": "johndoe",
-  "password": "securepassword123",
-  "dob": "1990-01-01"
+  "username": "alice",
+  "password": "secure_password_123",
+  "email": "alice@example.com"
 }
 ```
 
 #### Responses
-- **200 OK**: Registration successful.
-  ```json
-  {
-    "status": "success",
-    "message": "Registration successful"
-  }
-  ```
-- **400 Bad Request**: Registration failed (e.g., username already exists).
-  ```json
-  {
-    "status": "error",
-    "message": "Registration failed. Username might already exist."
-  }
-  ```
-- **405 Method Not Allowed**: Method other than POST was used.
-  ```json
-  {
-    "error": "Method Not Allowed"
-  }
-  ```
-- **500 Internal Server Error**: Unexpected server-side error.
-  ```json
-  {
-    "error": "Internal Server Error"
-  }
-  ```
+| Status Code | Description | Example Body |
+| :--- | :--- | :--- |
+| `200 OK` | Registration successful | `{"status": "success", "message": "Registration successful"}` |
+| `400 Bad Request` | Username or Email exists | `{"status": "error", "message": "Registration failed. Username or Email might already exist."}` |
+| `405 Method Not Allowed` | Only POST is allowed | `{"error": "Method Not Allowed"}` |
+| `500 Internal Error` | Server-side issue | `{"error": "Internal Server Error"}` |
 
 ---
 
 ### 2. User Login
-Authenticate a user and start a session.
+Authenticates a user and verifies credentials.
 
 - **Endpoint**: `/api/login`
 - **Method**: `POST`
 - **Content-Type**: `application/json`
 
 #### Request Body
-| Field | Type | Description |
-| :--- | :--- | :--- |
-| `username` | `String` | The account username |
-| `password` | `String` | The account password |
+| Field | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `username` | `String` | Yes | The account username |
+| `password` | `String` | Yes | The account password |
 
 **Example Request:**
 ```json
 {
-  "username": "johndoe",
-  "password": "securepassword123"
+  "username": "alice",
+  "password": "secure_password_123"
 }
 ```
 
 #### Responses
-- **200 OK**: Authentication successful.
-  ```json
-  {
-    "status": "success",
-    "message": "Login successful"
-  }
-  ```
-- **401 Unauthorized**: Invalid credentials.
-  ```json
-  {
-    "status": "error",
-    "message": "Invalid username or password"
-  }
-  ```
-- **405 Method Not Allowed**: Method other than POST was used.
-  ```json
-  {
-    "error": "Method Not Allowed"
-  }
-  ```
-- **500 Internal Server Error**: Unexpected server-side error.
-  ```json
-  {
-    "error": "Internal Server Error"
-  }
-  ```
+| Status Code | Description | Example Body |
+| :--- | :--- | :--- |
+| `200 OK` | Login successful | `{"status": "success", "message": "Login successful"}` |
+| `401 Unauthorized` | Invalid credentials | `{"status": "error", "message": "Invalid username or password"}` |
+| `405 Method Not Allowed` | Only POST is allowed | `{"error": "Method Not Allowed"}` |
 
-## Security Note
-Passwords are hashed using **Argon2id** (iterations=10, memory=65536 KB, parallelism=1) before being stored in the database.
+---
+
+## 🗄️ Database Schema Overview
+
+The database `roacqgfa_ltm` contains the following core tables:
+
+### Users Table (`users`)
+| Column | Type | Description |
+| :--- | :--- | :--- |
+| `id` | `BIGINT` | Primary Key, Auto-increment |
+| `username` | `VARCHAR(50)` | Unique username |
+| `password_hash` | `VARCHAR(255)` | Hashed password |
+| `email` | `VARCHAR(100)` | Unique email |
+| `avatar_url` | `TEXT` | URL to user's profile picture |
+| `status_message` | `VARCHAR(255)` | Custom status (e.g., "Available") |
+| `is_online` | `TINYINT(1)` | Online status (0 or 1) |
+| `last_seen` | `TIMESTAMP` | Last activity time |
+
+### Other Tables
+- `conversations`: Stores private and group chat rooms.
+- `messages`: Stores chat history (text, image, file, etc.).
+- `friendships`: Manages friend requests and status (PENDING, ACCEPTED).
+- `attachments`: Links files/images to messages.
+
+---
+
+## 🛡️ Security Details
+
+- **Password Hashing**: Uses **Argon2id**.
+  - Iterations: 10
+  - Memory: 64MB
+  - Parallelism: 1
+- **CORS**: The server currently allows all origins (`Access-Control-Allow-Origin: *`).
