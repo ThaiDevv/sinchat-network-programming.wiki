@@ -81,6 +81,63 @@ Authenticates a user and verifies credentials.
 
 ---
 
+### 3. Request Password Reset Code
+Generates a 6-digit reset code for a user.
+
+- **Endpoint**: `/api/forgotpwd`
+- **Method**: `GET`
+- **Content-Type**: `application/json`
+
+#### Request Body
+| Field | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `username` | `String` | Yes | The account username |
+
+**Example Request:**
+```json
+{
+  "username": "alice"
+}
+```
+
+#### Responses
+| Status Code | Description | Example Body |
+| :--- | :--- | :--- |
+| `200 OK` | Code generated | `{"status": "success", "message": "Mã xác nhận đã được tạo.", "code": "123456"}` |
+| `400 Bad Request` | Missing username | `{"status": "error", "message": "Missing username in request body"}` |
+| `404 Not Found` | User not found | `{"status": "error", "message": "Tài khoản không tồn tại"}` |
+
+---
+
+### 4. Reset Password
+Verifies the reset code and updates the password.
+
+- **Endpoint**: `/api/forgotpwd`
+- **Method**: `POST`
+- **Content-Type**: `application/json`
+
+#### Request Body
+| Field | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `code` | `String` | Yes | The 6-digit verification code |
+| `password` | `String` | Yes | The new password |
+
+**Example Request:**
+```json
+{
+  "code": "123456",
+  "password": "new_secure_password"
+}
+```
+
+#### Responses
+| Status Code | Description | Example Body |
+| :--- | :--- | :--- |
+| `200 OK` | Password updated | `{"status": "success", "message": "Đổi mật khẩu thành công"}` |
+| `400 Bad Request` | Invalid/Expired code | `{"status": "error", "message": "Mã xác nhận không hợp lệ hoặc đã hết hạn"}` |
+
+---
+
 ## 🗄️ Database Schema Overview
 
 The database `roacqgfa_ltm` contains the following core tables:
@@ -107,8 +164,5 @@ The database `roacqgfa_ltm` contains the following core tables:
 
 ## 🛡️ Security Details
 
-- **Password Hashing**: Uses **Argon2id**.
-  - Iterations: 10
-  - Memory: 64MB
-  - Parallelism: 1
+- **Password Hashing**: Uses **BCrypt** with salt generation.
 - **CORS**: The server currently allows all origins (`Access-Control-Allow-Origin: *`).
